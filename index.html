@@ -1152,12 +1152,10 @@ function openGroupPanel(gk) {
 
 function viewSettings() {
   const cats = S.cats.map((c) => `<button class="row" data-act="cat" data-cat="${esc(c.name)}" style="--c:${colorOf(c.name)}"><span class="av" aria-hidden="true"></span><span class="row-main"><span class="row-title">${esc(c.name)}</span><span class="row-sub">${esc(c.note || 'Tanpa catatan')}</span></span></button>`).join('');
-  const th = (v, l) => `<button role="radio" aria-checked="${S.theme === v}" data-act="theme" data-v="${v}">${l}</button>`;
   return `<div class="set-sec" style="margin-top:8px"><h2>Kategori (${S.cats.length}/${MAX_CATS})</h2>
     <div class="group">${cats || '<div class="status-line"><b style="font-weight:500;color:var(--text2)">Belum ada kategori</b></div>'}</div>
     <div class="btn-row"><button class="btn plain" data-act="newcat" ${S.cats.length >= MAX_CATS ? 'disabled' : ''}>${svg('plus')}Tambah Kategori</button></div>
   </div>
-  <div class="set-sec"><h2>Tema</h2><div class="seg" role="radiogroup" aria-label="Tema">${th('auto', 'Auto')}${th('light', 'Terang')}${th('dark', 'Gelap')}</div></div>
   <p class="foot" style="font-size:13px;color:var(--text2);margin:28px 4px 0">Google Sheets, tautan perangkat lain, dan ekspor CSV ada di tombol status <button class="link" data-act="syncsheet">${esc($('#pill-t').textContent)}</button> di kanan atas.</p>`;
 }
 
@@ -1516,7 +1514,6 @@ document.addEventListener('click', async (e) => {
     case 'cat': openCatForm(d.cat); break;
     case 'newcat': openCatForm(); break;
     case 'close': closeSheet(); break;
-    case 'theme': S.theme = d.v; save(); applyTheme(); renderMain(); break;
     case 'connect': if (await connect($('#cfg-url').value, $('#cfg-token').value) && openState) closeSheet(); break;
     case 'syncnow': sync(); break;
     case 'disconnect':
@@ -1568,10 +1565,11 @@ window.addEventListener('offline', () => renderChrome());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') scheduleSync(200); });
 setInterval(() => { if (document.visibilityState === 'visible') sync(); }, 90000);
 
+// Tema selalu mengikuti perangkat; pilihan lama di S.theme diabaikan.
 function applyTheme() {
   const r = document.documentElement;
-  if (S.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', S.theme);
-  const dark = S.theme === 'dark' || (S.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  r.removeAttribute('data-theme');
+  const dark = matchMedia('(prefers-color-scheme: dark)').matches;
   const flipped = dark !== isDark; isDark = dark;
   r.classList.toggle('is-dark', dark);
   $('#meta-theme').setAttribute('content', dark ? '#120E19' : '#FAF9FC');
