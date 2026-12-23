@@ -142,7 +142,7 @@ const envText = (page, cat) => page.locator(`.env[data-cat="${cat}"]`).innerText
   assert.ok((await page.locator('.set-sec').nth(0).innerText()).includes('Hiburan'));
   assert.strictEqual(await page.locator('#cfg-url').count(), 0, 'pengaturan teknis tidak lagi di Atur');
   await page.click('[data-act="cat"][data-cat="Primary Needs"]');
-  assert.ok(await page.locator('#c-del').isDisabled());
+  assert.ok(!(await page.locator('#c-del').isDisabled()), 'tombol hapus aktif meski kategori dipakai');
   await page.fill('#c-name', 'Kebutuhan Pokok');
   await page.click('#c-save');
   await page.waitForSelector('.sheet', { state: 'detached' });

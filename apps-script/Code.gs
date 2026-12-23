@@ -249,17 +249,8 @@ function renameInColumn_(sheet, from, to) {
 
 function catDelete_(name) {
   name = String(name || '').trim();
-  var used = countUse_(sh_(SHEET.TOP), name) + countUse_(sh_(SHEET.EXP), name);
-  if (used > 0) throw new Error('kategori_masih_dipakai_' + used + '_transaksi');
   var list = readCategories_().filter(function (c) { return c.name !== name; });
   writeCategories_(list);
-}
-
-function countUse_(sheet, name) {
-  var last = sheet.getLastRow();
-  if (last < FIRST_ROW) return 0;
-  return sheet.getRange(FIRST_ROW, 2, last - FIRST_ROW + 1, 1).getValues()
-    .filter(function (v) { return String(v[0]).trim() === name; }).length;
 }
 
 /* ------------------------------------------------------------------ */

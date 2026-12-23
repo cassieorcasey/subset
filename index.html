@@ -584,7 +584,7 @@ const ERR = {
 };
 const errText = (c) => {
   if (ERR[c]) return ERR[c];
-  if (/^kategori_masih_dipakai/.test(c)) return 'Kategori masih dipakai.';
+  if (/^kategori_masih_dipakai/.test(c)) return 'Kategori masih dipakai. Deploy ulang Code.gs terbaru (New version) agar bisa dihapus.';
   if (/^maksimal_/.test(c)) return 'Maksimal ' + MAX_CATS + ' kategori.';
   if (/Sheet ".+" belum ada/.test(c)) return 'Sheet belum siap. Deploy ulang Code.gs terbaru (New version).';
   if (c === 'skrip_tidak_terikat_sheet') return 'Buat skrip dari Google Sheet: Extensions → Apps Script.';
@@ -1256,7 +1256,7 @@ function confirmDialog({ title, message, ok, danger, cancel = 'Batal' }) {
 }
 
 function openTxForm(kind, id, presetCat) {
-  if (!S.cats.length) { toast('Buat kategori dulu'); go('settings'); return; }
+  if (!id && !S.cats.length) { toast('Buat kategori dulu'); go('settings'); return; }
   const isExp = kind === 'expense';
   const list = isExp ? S.expenses : S.topups;
   const cur = id ? list.find((x) => x.id === id) : null;
@@ -1368,14 +1368,14 @@ function openCatForm(name) {
       <label class="field"><span>Catatan</span><input id="c-note" type="text" maxlength="80" autocomplete="off" placeholder="Opsional" value="${esc(cur ? cur.note : '')}"></label>
     </div>
     <p class="hint" id="c-hint" style="margin-top:10px"></p>
-    ${cur ? `<button type="button" class="btn danger" id="c-del" ${used ? 'disabled' : ''}>Hapus</button>` : ''}
+    ${cur ? `<button type="button" class="btn danger" id="c-del">Hapus</button>` : ''}
   </form>`);
   const nm = $('#c-name', s), sv = $('#c-save', s), hint = $('#c-hint', s);
   const chk = () => {
     const v = nm.value.trim();
     const clash = S.cats.some((c) => c.name.toLowerCase() === v.toLowerCase() && (!cur || c.name !== cur.name));
     sv.disabled = !v || clash;
-    hint.textContent = clash ? 'Nama sudah ada.' : (cur && used ? `Dipakai ${used} transaksi. Ganti nama ikut memperbarui semuanya.` : '');
+    hint.textContent = clash ? 'Nama sudah ada.' : (cur && used ? `Dipakai ${used} transaksi. Ganti nama memperbarui semuanya; hapus tidak menghapus transaksi.` : '');
   };
   nm.addEventListener('input', chk); chk();
   $('#cf', s).addEventListener('submit', (e) => {
@@ -1386,7 +1386,8 @@ function openCatForm(name) {
     toast('Tersimpan');
   });
   if (cur) $('#c-del', s).addEventListener('click', async () => {
-    const ok = await confirmDialog({ title: `Hapus “${cur.name}”?`, message: 'Tidak bisa dibatalkan.', ok: 'Hapus', danger: true });
+    const msg = used ? `${used} transaksi tetap tersimpan dan tidak terhapus. Kategori ini hanya dihapus dari daftar.` : 'Tidak bisa dibatalkan.';
+    const ok = await confirmDialog({ title: `Hapus “${cur.name}”?`, message: msg, ok: 'Hapus', danger: true });
     if (ok) { closeSheet(true); mutate({ t: 'catDel', name: cur.name }); toast('Dihapus'); }
   });
   setTimeout(() => nm.focus({ preventScroll: true }), 120);

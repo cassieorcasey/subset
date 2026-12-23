@@ -81,9 +81,20 @@ assert.ok(r.results[0].ok);
 assert.ok(r.data.topups.some(t => t.category === 'Kebutuhan Pokok') && !r.data.topups.some(t => t.category === 'Primary Needs'));
 r = sync([{ t: 'catUpd', from: 'Kebutuhan Pokok', name: 'To Invest' }]);
 assert.strictEqual(r.results[0].error, 'nama_kategori_sudah_ada');
-r = sync([{ t: 'catDel', name: 'Kebutuhan Pokok' }]);
-assert.match(r.results[0].error, /masih_dipakai/);
 r = sync([{ t: 'catDel', name: 'Hiburan' }]);
+assert.ok(r.results[0].ok); assert.strictEqual(r.data.categories.length, 4);
+// hapus kategori yang masih dipakai: berhasil & transaksi tetap utuh
+const usedBefore = r.data.topups.filter(t => t.category === 'Kebutuhan Pokok').length;
+assert.ok(usedBefore > 0);
+r = sync([{ t: 'catDel', name: 'Kebutuhan Pokok' }]);
+assert.ok(r.results[0].ok);
+assert.strictEqual(r.data.categories.length, 3);
+assert.strictEqual(r.data.topups.filter(t => t.category === 'Kebutuhan Pokok').length, usedBefore);
+// idempoten: hapus ulang aman
+r = sync([{ t: 'catDel', name: 'Kebutuhan Pokok' }]);
+assert.ok(r.results[0].ok); assert.strictEqual(r.data.categories.length, 3);
+// tambah kembali agar batas 10 di bawah tetap sesuai
+r = sync([{ t: 'catAdd', name: 'Kebutuhan Pokok', note: 'makan' }]);
 assert.ok(r.results[0].ok); assert.strictEqual(r.data.categories.length, 4);
 assert.ok(r.data.categories.every(c => c.name));
 // batas 10
